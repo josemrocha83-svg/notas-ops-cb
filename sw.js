@@ -1,4 +1,4 @@
-const CACHE='ops-cb-offline-v4-tarefas-extras';
+const CACHE='ops-cb-offline-v7-novo-icone';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);await self.skipWaiting();})());});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('ops-cb-offline-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});

@@ -1,1 +1,24 @@
-{"name": "Notas de OPS e Circuit Breakers Matrix", "short_name": "OPS & CB", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#06192c", "theme_color": "#092b49", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "name": "Notas de OPS e Circuit Breakers Matrix",
+  "short_name": "OPS & CB",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06192c",
+  "theme_color": "#092b49",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
