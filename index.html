@@ -94,6 +94,12 @@ header .app-brand-opening-icon{width:76px;height:76px;object-fit:contain;flex-sh
  #rads-panel .rads-series-card input,#rads-panel .rads-series-card select{border:1px solid #aaa!important;font-size:11px!important;padding:3px!important;color:black!important}
  #rads-panel .rads-correction-row{gap:3px}
 }
+</style><style id="rads-series-dynamic-fix">
+#rads-panel .rads-color-label.rads-black{background:#101820!important;color:#fff!important;border:1px solid #4b6071;border-radius:5px;padding:5px}
+#rads-panel .rads-series-card[hidden],#rads-panel .rads-add-series[hidden]{display:none!important}
+#rads-panel .rads-add-series{display:block;margin:14px 0 20px;width:100%;padding:13px 16px;border:1px solid #82b5d7;border-radius:11px;background:#d9eefc;color:#123b60;font-size:16px;font-weight:800;cursor:pointer}
+#rads-panel .rads-add-series:focus-visible{outline:3px solid #f2b51a;outline-offset:3px}
+@media print{#rads-panel .rads-series-card[hidden]{display:none!important}#rads-panel .rads-add-series{display:none!important}}
 </style></head><body><header><small>EH101 • CONSULTA DOCUMENTAL</small><div class="app-brand"><img class="app-brand-opening-icon" src="icon-192.png" alt="Ícone da aplicação" width="72" height="72"><h1>Notas de OPS e Circuit Breakers Matrix</h1></div><p>Versão autónoma para smartphone, tablet e computador.</p></header><main><nav class="tabs" aria-label="Pastas"><button type="button" role="tab" aria-selected="true" data-mode="ops"><img class="tab-icon" src="icon-ops.png" alt=""> Notas do OPS</button><button type="button" role="tab" aria-selected="false" data-mode="cb"><img class="tab-icon" src="icon-cb.png" alt=""> Circuit Breaker Matrix</button><button type="button" role="tab" aria-selected="false" data-mode="ace">🛠️ Manutenção</button></nav><section class="pane" id="oldPane"><h2 id="title">Notas do OPS</h2><label for="search">Escreve o termo que procuras</label><input type="search" id="search" autocomplete="off" placeholder="Ex.: RADS, hoist, pressure"><p class="meta" id="msg" aria-live="polite"></p><div class="cols"><section id="hits" class="hits" aria-label="Resultados de pesquisa"></section><section id="view" class="view" aria-label="Página ou esquema"></section></div></section><section aria-label="Manutenção" class="pane" hidden="" id="ace-pane">
 <h2>🛠️ Manutenção</h2><p class="meta">Escolhe uma área para começar.</p><div class="maintenance-menu" id="maintenance-menu"><button class="maintenance-tile" data-maint-open="ace" type="button"><span class="maintenance-icon">✅</span><span class="maintenance-label"><strong>Check List de Aceitações</strong><small>Tarefas e verificações</small></span></button><button class="maintenance-tile" data-maint-open="rads" type="button"><span class="maintenance-icon">🚁</span><span class="maintenance-label"><strong>RADS</strong><small>Equilibragens e histórico</small></span></button><button class="maintenance-tile" data-maint-open="amov" type="button"><span class="maintenance-icon">📋</span><span class="maintenance-label"><strong>AMOV Check List</strong><small>Configuração da aeronave</small></span></button><button class="maintenance-tile" data-maint-open="docs" type="button"><span class="maintenance-icon">📚</span><span class="maintenance-label"><strong>Procedimentos e Documentação</strong><small>Documentos e formulários</small></span></button></div>
 <div class="maintenance-view" data-maint-view="docs" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button></div><div class="maintenance-view" data-maint-view="ace" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button><section class="ace-card"><h3>☑️ Check List de Aceitações</h3>
@@ -182,6 +188,16 @@ for(const [section,colors] of Object.entries(RADS_COLORS)){
  const box=re('section');box.className='rads-section';
  box.append(re('h3',section));
  const stack=re('div');stack.className='rads-series-stack';
+ const countField=radsInput('series_count_'+section,'hidden');countField.value='1';box.append(countField);
+ const cards=[];
+ const updateSeries=()=>{
+  const active=Math.max(1,Math.min(cards.length,Number(countField.value)||1));
+  countField.value=String(active);
+  cards.forEach((card,idx)=>card.hidden=idx>=active);
+  addSeries.hidden=active>=cards.length;
+ };
+ const addSeries=re('button','+ Adicionar nova série');addSeries.type='button';addSeries.className='rads-add-series';
+ addSeries.addEventListener('click',()=>{countField.value=String(Math.min(cards.length,(Number(countField.value)||1)+1));updateSeries();radsPersist();});
  const count=section==='GROUND'?5:RADS_COUNTS[section];
  for(let i=1;i<count;i++){
   const card=re('article');card.className='rads-series-card';
@@ -215,9 +231,10 @@ for(const [section,colors] of Object.entries(RADS_COLORS)){
    }
    corrections.append(row);
   }
-  card.append(corrections);stack.append(card);
+  card.append(corrections);stack.append(card);cards.push(card);
  }
- box.append(stack);
+ box.append(stack);box.append(addSeries);updateSeries();
+ box.radsUpdateSeries=updateSeries;
  const extraBox=re('div');extraBox.className='rads-extra-list';extraBox.dataset.section=section;box.append(extraBox);
  const add=re('button','+ Adicionar parâmetro não contemplado');add.type='button';add.className='rads-extra-add';
  add.addEventListener('click',()=>{radsExtraRow(section);radsPersist();});box.append(add);rsec.append(box);
@@ -245,7 +262,17 @@ function radsExtraRow(section,key){const holder=document.querySelector('.rads-ex
 }
 function radsRestoreExtras(data){document.querySelectorAll('.rads-extra-list').forEach(x=>x.replaceChildren());const found=new Set();for(const key of Object.keys(data||{})){const m=/^(extra_(TAIL_B|TAIL_T|GROUND|VIBRO)_\d+)_(name|other|value|limit|notes)$/.exec(key);if(m&&!found.has(m[1])){found.add(m[1]);radsExtraRow(m[2],m[1]);const n=Number(m[1].split('_').pop());radsExtraCounter=Math.max(radsExtraCounter,n);}}}
 function radsRead(){const e={};for(const el of rform.elements){if(el.name)e[el.name]=el.value;}return e;}
-function radsApply(e){radsRestoreExtras(e);rform.reset();for(const [k,v] of Object.entries(e)){const el=rform.elements.namedItem(k);if(el)el.value=v??'';}document.querySelectorAll('.rads-extra-row').forEach(row=>row.radsUpdate?.());}
+function radsApply(e){radsRestoreExtras(e);rform.reset();for(const [k,v] of Object.entries(e)){const el=rform.elements.namedItem(k);if(el)el.value=v??'';}
+ for(const section of Object.keys(RADS_COLORS)){
+  const field=rform.elements.namedItem('series_count_'+section);
+  if(!Object.hasOwn(e,'series_count_'+section)){
+   let last=1;for(const [k,v] of Object.entries(e)){const m=new RegExp('^'+section+'_(\\d+)_').exec(k);if(m&&v!==''&&v!=null)last=Math.max(last,Number(m[1]));}
+   field.value=String(last);
+  }
+  const sectionBox=[...rsec.querySelectorAll('.rads-section')].find(x=>x.querySelector('h3')?.textContent===section);
+  sectionBox?.radsUpdateSeries?.();
+ }
+ document.querySelectorAll('.rads-extra-row').forEach(row=>row.radsUpdate?.());} 
 function radsMsg(message){document.getElementById('rads-message').textContent=message;}
 function radsPersist(saveDraft=true){try{localStorage.setItem(RADS_KEY,JSON.stringify({draft:saveDraft?radsRead():{},archive:radsArchive}));return true;}catch(e){radsMsg('Não foi possível guardar os dados. Exporta uma cópia antes de continuar.');return false;}}
 try{const saved=JSON.parse(localStorage.getItem(RADS_KEY)||'null');if(saved&&Array.isArray(saved.archive))radsArchive=saved.archive;if(saved?.draft)radsApply(saved.draft);}catch(e){radsMsg('Não foi possível recuperar os registos locais.');}
@@ -255,7 +282,7 @@ document.getElementById('rads-show').addEventListener('click',()=>{rad.hidden=fa
 document.getElementById('rads-close').addEventListener('click',()=>{rad.hidden=true;});
 document.getElementById('rads-save').addEventListener('click',()=>{if(radsPersist())radsMsg('Rascunho guardado neste dispositivo.');});
 let radsTimer; rform.addEventListener('input',()=>{clearTimeout(radsTimer);radsTimer=setTimeout(()=>radsPersist(),400);});rform.addEventListener('change',()=>radsPersist());
-document.getElementById('rads-new').addEventListener('click',()=>{const data=radsRead();if(!data.date||!data.tail){radsMsg('Preenche primeiro a data e o número de cauda.');return;}if(!confirm('Arquivar a equilibragem atual e iniciar outra com a ficha limpa?'))return;const id='EQ_'+String(radsArchive.length+1).padStart(3,'0');radsArchive.push({id,data,created:new Date().toISOString()});if(!radsPersist()) {radsArchive.pop();return;}rform.reset();radsRestoreExtras({});radsPersist();radsRenderHistory();radsMsg('Equilibragem arquivada como '+id+'. Nova ficha pronta.');});
+document.getElementById('rads-new').addEventListener('click',()=>{const data=radsRead();if(!data.date||!data.tail){radsMsg('Preenche primeiro a data e o número de cauda.');return;}if(!confirm('Arquivar a equilibragem atual e iniciar outra com a ficha limpa?'))return;const id='EQ_'+String(radsArchive.length+1).padStart(3,'0');radsArchive.push({id,data,created:new Date().toISOString()});if(!radsPersist()) {radsArchive.pop();return;}rform.reset();rsec.querySelectorAll('.rads-section').forEach(box=>box.radsUpdateSeries?.());radsRestoreExtras({});radsPersist();radsRenderHistory();radsMsg('Equilibragem arquivada como '+id+'. Nova ficha pronta.');});
 document.getElementById('rads-print-native').addEventListener('click',()=>{rad.hidden=false;window.print();});
 document.getElementById('rads-email-native').addEventListener('click',()=>{const d=radsRead();const lines=['Registo RADS','Data: '+(d.date||''),'Cauda: '+(d.tail||''),'Voo: '+(d.flight||''),'Registado por: '+(d.operator||''),''];for(const [k,v] of Object.entries(d)){if(!['date','tail','flight','operator','notes'].includes(k)&&v)lines.push(k+': '+v);}lines.push('Observações: '+(d.notes||''));location.href='mailto:?subject='+encodeURIComponent('Registo RADS '+(d.tail||''))+'&body='+encodeURIComponent(lines.join('\n'));});
 </script><script>
