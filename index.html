@@ -334,37 +334,45 @@ $('amov-mail').addEventListener('click',()=>{location.href='mailto:?subject='+en
 // PDF independente, sem bibliotecas externas e disponível offline.
 function amovPdfFile(){
  const d=snapshot();
- const lines=['AMOV - CHECK LIST','Tail number: '+d.tail,'Data: '+d.date,'OPS/G: '+d.ops,
- 'Percurso: '+d.route,'Internos: '+d.internal,'Ferry tank: '+d.ferry,
- 'Total fuel: '+$('amov-total').value,'ETD: '+d.etd,'','CONFIGURACAO / VERIFICACOES',
- ...d.items.map(it=>it.name+' | '+(it.done?'Feito':'Por fazer')+' | Qtd: '+(it.qty||'-')+' | '+(it.notes||'')),
- '','Registo preenchido na aplicacao. Confirmar todos os dados antes de utilizacao operacional.'];
- const wrap=(text,max=91)=>{const out=[];let line='';for(const word of String(text).split(/\s+/)){
-  if((line+' '+word).length>max&&line){out.push(line);line='';}
-  while(word.length>max){out.push(word.slice(0,max));word=word.slice(max);}
-  line+=(line?' ':'')+word;
- }out.push(line);return out;};
- const all=lines.flatMap(x=>wrap(x));const pages=[];
- for(let i=0;i<all.length;i+=53)pages.push(all.slice(i,i+53));
- const objects=[];const add=x=>(objects.push(x),objects.length);
- const catalog=add('');const pagesId=add('');const font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
- function pdfEscape(t){return t.replace(/[^\x20-\x7e\u00a0-\u00ff]/g,'?').replace(/[\\()]/g,c=>'\\'+c);}
- for(const pageLines of pages){
-  const cmds=['BT /F1 10 Tf 44 798 Td 13 TL'];
-  pageLines.forEach((line,i)=>{if(i)cmds.push('T*');cmds.push('('+pdfEscape(line)+') Tj');});cmds.push('ET');
-  const stream=cmds.join('\n');const content=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
-  add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+content+' 0 R >>');
+ // PDF A4 com a grelha original: configuração, feito, quantidade e observações.
+ const objects=[];const add=v=>(objects.push(v),objects.length);
+ const catalog=add(''),pagesRoot=add('');
+ const font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ const bold=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const encode=str=>{const arr=[];for(const ch of str){const n=ch.codePointAt(0);arr.push(n<=255?n:63);}return arr;};
+ const esc=str=>String(str??'').replace(/[^\x20-\x7e\u00a0-\u00ff]/g,'?').replace(/[\\()]/g,ch=>'\\'+ch);
+ const pages=[];let lines=[],y=805;
+ function text(x,yy,str,size=9,isBold=false){lines.push('BT /'+(isBold?'F2':'F1')+' '+size+' Tf '+x+' '+yy+' Td ('+esc(str)+') Tj ET');}
+ function line(x1,yy,x2){lines.push('0.75 w '+x1+' '+yy+' m '+x2+' '+yy+' l S');}
+ function finish(){pages.push(lines.join('\n'));lines=[];y=805;}
+ function header(){text(40,y,'AMOV - CHECK LIST',17,true);y-=27;
+  const meta=[['Tail number',d.tail],['Data',d.date],['OPS/G',d.ops],['Percurso',d.route],['Internos',d.internal],['Ferry tank',d.ferry],['Total fuel',$('amov-total').value],['ETD',d.etd]];
+  for(let i=0;i<meta.length;i+=2){const a=meta[i],b=meta[i+1];text(40,y,a[0]+': '+(a[1]||'-'),9);if(b)text(312,y,b[0]+': '+(b[1]||'-'),9);y-=17;}
+  y-=15;text(40,y,'CONFIGURACAO / VERIFICACOES',12,true);y-=22;
+  text(45,y,'Configuração',9,true);text(310,y,'Feito',9,true);text(365,y,'Qtd.',9,true);text(410,y,'Observações',9,true);y-=8;line(40,y,555);y-=16;
  }
- const pageIds=[];for(let i=4;i<=objects.length;i+=2)pageIds.push(i+1);
- objects[catalog-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
- objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
- // PDF em WinAnsi: bytes diretos para manter acentos portugueses.
- const enc=x=>{const a=[];for(const ch of x){let n=ch.codePointAt(0);a.push(n<256?n:63);}return a;};
- const chunks=[enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')],offsets=[0];let pos=chunks[0].length;
- objects.forEach((obj,i)=>{offsets.push(pos);const bytes=enc((i+1)+' 0 obj\n'+obj+'\nendobj\n');chunks.push(bytes);pos+=bytes.length;});
+ header();
+ function pieces(value,max){const str=String(value??'');const out=[];let rest=str;while(rest.length>max){let cut=rest.lastIndexOf(' ',max);if(cut<max/2)cut=max;out.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim();}out.push(rest);return out;}
+ for(const item of d.items){
+  const names=pieces(item.name,43),notes=pieces(item.notes||'',23);const height=Math.max(names.length,notes.length)*12+7;
+  if(y-height<65){finish();header();}
+  const top=y+12;lines.push('0.4 w 40 '+top+' m 40 '+(y-height+9)+' l S');
+  for(let k=0;k<names.length;k++)text(45,y-k*12,names[k],8);
+  text(310,y,item.done?'Sim':'Não',8);
+  text(365,y,item.qty||'-',8);
+  for(let k=0;k<notes.length;k++)text(410,y-k*12,notes[k],8);
+  y-=height;line(40,y+9,555);
+ }
+ if(y<75){finish();}text(40,y-15,'Documento preenchido na aplicação. Confirmar todos os dados antes de utilização operacional.',8);finish();
+ const ids=[];
+ for(const content of pages){const bytes=encode(content);const streamId=add('<< /Length '+bytes.length+' >>\nstream\n'+content+'\nendstream');const pageId=add('<< /Type /Page /Parent '+pagesRoot+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R /F2 '+bold+' 0 R >> >> /Contents '+streamId+' 0 R >>');ids.push(pageId);}
+ objects[catalog-1]='<< /Type /Catalog /Pages '+pagesRoot+' 0 R >>';
+ objects[pagesRoot-1]='<< /Type /Pages /Kids ['+ids.map(id=>id+' 0 R').join(' ')+'] /Count '+ids.length+' >>';
+ const chunks=[encode('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')],offsets=[0];let pos=chunks[0].length;
+ objects.forEach((obj,i)=>{offsets.push(pos);const bytes=encode((i+1)+' 0 obj\n'+obj+'\nendobj\n');chunks.push(bytes);pos+=bytes.length;});
  const xref=pos;let tail='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  offsets.slice(1).forEach(n=>tail+=String(n).padStart(10,'0')+' 00000 n \n');
- tail+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';chunks.push(enc(tail));
+ tail+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';chunks.push(encode(tail));
  return new File([new Uint8Array(chunks.flat())],'AMOV_CheckList_'+(d.tail||'registo').replace(/[^a-zA-Z0-9_-]/g,'_')+'.pdf',{type:'application/pdf'});
 }
 $('amov-share').addEventListener('click',async()=>{
