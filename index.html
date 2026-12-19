@@ -148,4 +148,14 @@ let radsTimer; rform.addEventListener('input',()=>{clearTimeout(radsTimer);radsT
 document.getElementById('rads-new').addEventListener('click',()=>{const data=radsRead();if(!data.date||!data.tail){radsMsg('Preenche primeiro a data e o número de cauda.');return;}if(!confirm('Arquivar a equilibragem atual e iniciar outra com a ficha limpa?'))return;const id='EQ_'+String(radsArchive.length+1).padStart(3,'0');radsArchive.push({id,data,created:new Date().toISOString()});if(!radsPersist()) {radsArchive.pop();return;}rform.reset();radsRestoreExtras({});radsPersist();radsRenderHistory();radsMsg('Equilibragem arquivada como '+id+'. Nova ficha pronta.');});
 document.getElementById('rads-print-native').addEventListener('click',()=>{rad.hidden=false;window.print();});
 document.getElementById('rads-email-native').addEventListener('click',()=>{const d=radsRead();const lines=['Registo RADS','Data: '+(d.date||''),'Cauda: '+(d.tail||''),'Voo: '+(d.flight||''),'Registado por: '+(d.operator||''),''];for(const [k,v] of Object.entries(d)){if(!['date','tail','flight','operator','notes'].includes(k)&&v)lines.push(k+': '+v);}lines.push('Observações: '+(d.notes||''));location.href='mailto:?subject='+encodeURIComponent('Registo RADS '+(d.tail||''))+'&body='+encodeURIComponent(lines.join('\n'));});
-</script><script>if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));}</script></body></html>
+</script><script>
+// Atualizar o service worker quando a aplicação é aberta, sem eliminar dados locais.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
+      await reg.update();
+    } catch (error) { console.warn('Atualização offline:', error); }
+  });
+}
+</script></body></html>
