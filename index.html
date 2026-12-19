@@ -64,6 +64,36 @@ header .app-brand-opening-icon{width:76px;height:76px;object-fit:contain;flex-sh
  #rads-panel .rads-table td:has(.rads-weight-input) select,#rads-panel .rads-table td:has(.rads-weight-input) input{flex:0 0 48%;max-width:48%!important}
  #rads-panel .rads-table td:has(.rads-weight-input):before{flex:0 0 100%}
 }
+</style><style id="rads-series-unified">
+/* Formulário RADS: cada série tem leitura e correção no mesmo cartão. */
+#rads-panel .rads-series-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:15px}
+#rads-panel .rads-series-card{min-width:0;background:#eef5fa;color:#123750;border:1px solid #a4bfd2;border-radius:15px;padding:13px;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid}
+#rads-panel .rads-series-card h4{margin:0 0 12px;font-size:19px;color:#0c3555}
+#rads-panel .rads-series-card h5{margin:14px 0 9px;font-size:16px;color:#103f66;border-bottom:2px solid #a8c6d9;padding-bottom:6px}
+#rads-panel .rads-readings{display:grid;gap:9px}
+#rads-panel .rads-reading{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1fr);align-items:center;gap:7px;color:#123750;min-width:0}
+#rads-panel .rads-reading-name{font-weight:700;overflow-wrap:anywhere}
+#rads-panel .rads-reading .rads-limit{grid-column:1/-1;color:#123b62!important;background:#dceaf5;padding:5px 8px;border-radius:6px;font-weight:800;font-size:13px}
+#rads-panel .rads-series-card input,#rads-panel .rads-series-card select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;font-size:16px;color:#122f45;background:#fff;border:1px solid #8caec4;border-radius:8px;padding:9px 5px}
+#rads-panel .rads-corrections{display:grid;gap:9px}
+#rads-panel .rads-correction-row{display:grid;grid-template-columns:minmax(66px,.8fr) minmax(62px,1fr);gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px solid #c9dbe7;min-width:0}
+#rads-panel .rads-correction-row:has(.rads-weight-input){grid-template-columns:minmax(66px,.8fr) minmax(62px,1fr) minmax(82px,1fr)}
+#rads-panel .rads-correction-row:has(.rads-total-weight){grid-template-columns:minmax(66px,.8fr) minmax(62px,1fr) minmax(82px,1fr)}
+#rads-panel .rads-correction-row .rads-total-weight{grid-column:2/-1}
+#rads-panel .rads-color-label{color:#133c5b!important;overflow-wrap:anywhere}
+#rads-panel .rads-color-label.rads-yellow{background:#f4db32!important;padding:4px;border-radius:4px}
+#rads-panel .rads-color-label.rads-blue{background:#c5dffc!important;padding:4px;border-radius:4px}
+#rads-panel .rads-color-label.rads-white{background:#fff!important;padding:4px;border-radius:4px}
+#rads-panel .rads-color-label.rads-red{background:#f9c6c6!important;padding:4px;border-radius:4px}
+@media(max-width:430px){#rads-panel .rads-series-card{padding:10px}#rads-panel .rads-correction-row{gap:5px}#rads-panel .rads-series-card input,#rads-panel .rads-series-card select{font-size:15px;padding:8px 3px}}
+@media print{
+ #rads-panel .rads-series-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #rads-panel .rads-series-card{background:white!important;color:black!important;border:1px solid #888!important;padding:8px;break-inside:avoid}
+ #rads-panel .rads-series-card h4,#rads-panel .rads-series-card h5,#rads-panel .rads-color-label{color:black!important}
+ #rads-panel .rads-reading .rads-limit{color:#123b62!important;background:#e4eef5!important}
+ #rads-panel .rads-series-card input,#rads-panel .rads-series-card select{border:1px solid #aaa!important;font-size:11px!important;padding:3px!important;color:black!important}
+ #rads-panel .rads-correction-row{gap:3px}
+}
 </style></head><body><header><small>EH101 • CONSULTA DOCUMENTAL</small><div class="app-brand"><img class="app-brand-opening-icon" src="icon-192.png" alt="Ícone da aplicação" width="72" height="72"><h1>Notas de OPS e Circuit Breakers Matrix</h1></div><p>Versão autónoma para smartphone, tablet e computador.</p></header><main><nav class="tabs" aria-label="Pastas"><button type="button" role="tab" aria-selected="true" data-mode="ops"><img class="tab-icon" src="icon-ops.png" alt=""> Notas do OPS</button><button type="button" role="tab" aria-selected="false" data-mode="cb"><img class="tab-icon" src="icon-cb.png" alt=""> Circuit Breaker Matrix</button><button type="button" role="tab" aria-selected="false" data-mode="ace">🛠️ Manutenção</button></nav><section class="pane" id="oldPane"><h2 id="title">Notas do OPS</h2><label for="search">Escreve o termo que procuras</label><input type="search" id="search" autocomplete="off" placeholder="Ex.: RADS, hoist, pressure"><p class="meta" id="msg" aria-live="polite"></p><div class="cols"><section id="hits" class="hits" aria-label="Resultados de pesquisa"></section><section id="view" class="view" aria-label="Página ou esquema"></section></div></section><section aria-label="Manutenção" class="pane" hidden="" id="ace-pane">
 <h2>🛠️ Manutenção</h2><p class="meta">Escolhe uma área para começar.</p><div class="maintenance-menu" id="maintenance-menu"><button class="maintenance-tile" data-maint-open="ace" type="button"><span class="maintenance-icon">✅</span><span class="maintenance-label"><strong>Check List de Aceitações</strong><small>Tarefas e verificações</small></span></button><button class="maintenance-tile" data-maint-open="rads" type="button"><span class="maintenance-icon">🚁</span><span class="maintenance-label"><strong>RADS</strong><small>Equilibragens e histórico</small></span></button><button class="maintenance-tile" data-maint-open="amov" type="button"><span class="maintenance-icon">📋</span><span class="maintenance-label"><strong>AMOV Check List</strong><small>Configuração da aeronave</small></span></button><button class="maintenance-tile" data-maint-open="docs" type="button"><span class="maintenance-icon">📚</span><span class="maintenance-label"><strong>Procedimentos e Documentação</strong><small>Documentos e formulários</small></span></button></div>
 <div class="maintenance-view" data-maint-view="docs" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button></div><div class="maintenance-view" data-maint-view="ace" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button><section class="ace-card"><h3>☑️ Check List de Aceitações</h3>
@@ -147,13 +177,50 @@ const RADS_LABEL={TAIL_B:'WEIGHT',GROUND:'P.LINK',TAIL_T:'P.LINK',VIBRO:'P.LINK'
 const RADS_MEASURE={TAIL_B:['MPOG (IPS)'],GROUND:['MPOG'],TAIL_T:['MPOG','110 KTS','135 KTS','VNE'],VIBRO:['MPOG','110 KTS','135 KTS','VNE']};
 const RADS_LIMITS={TAIL_B:{'MPOG (IPS)':'0,10 IPS'},GROUND:{'MPOG':'15 mm'},TAIL_T:{'MPOG':'0,10 IPS','110 KTS':'0,50 IPS','135 KTS':'0,50 IPS','VNE':'0,50 IPS'},VIBRO:{'MPOG':'26 mm','110 KTS':'26 mm','135 KTS':'26 mm','VNE':'26 mm'}};
 function radsMeasurement(section,cols){const wrap=re('div');wrap.className='rads-table-wrap rads-measure-wrap';const table=re('table');table.className='rads-table rads-measure-table';const head=re('tr');for(const name of ['Série',...cols]){const th=re('th',name);if(name!=='Série'){const note=re('small','Limite: '+RADS_LIMITS[section][name]);note.className='rads-limit';th.append(note);}head.append(th);}table.append(head);for(let i=1;i<=(section==='TAIL_B'||section==='GROUND'?6:5);i++){const row=re('tr');row.append(re('td',`${i}ª`));for(const name of cols){const cell=re('td');const inp=radsInput(`${section}_${i}_mpog_${name.replace(/[^A-Za-z0-9]/g,'_')}`);inp.setAttribute('aria-label',`${section} ${i}ª ${name}`);cell.append(inp);row.append(cell);}table.append(row);}wrap.append(table);return wrap;}
+// Uma ficha por série: medições primeiro, correções a seguir.
 for(const [section,colors] of Object.entries(RADS_COLORS)){
- const box=re('section');box.className='rads-section';const title=re('h3',section);box.append(title);const grid=re('div');grid.className='rads-doc-grid';const wrap=re('div');wrap.className='rads-table-wrap rads-adjust-wrap';const table=re('table');table.className='rads-table rads-adjust-table';const head=re('tr');for(const name of ['Série','Tipo',...colors]){const th=re('th',name);if(colors.includes(name))th.className='rads-'+name.toLowerCase();head.append(th);}table.append(head);
+ const box=re('section');box.className='rads-section';
+ box.append(re('h3',section));
+ const stack=re('div');stack.className='rads-series-stack';
  const count=section==='GROUND'?5:RADS_COUNTS[section];
- for(let i=1;i<=count;i++){const row=re('tr');row.append(re('td',`${i}ª`));row.append(re('td',RADS_LABEL[section]));for(const col of colors){const cell=re('td');const select=radsInput(`${section}_${i}_${col}`,null,section==='TAIL_B'?['','+','-']:RADS_VALUES);select.setAttribute('aria-label',`${section} ${i}ª ${col} ajuste`);cell.append(select);if(section==='TAIL_B'||section==='GROUND'){const inp=radsInput(`${section}_${i}_${col}_weight`,'number');inp.min='0';inp.step='any';inp.placeholder='Peso (g)';inp.className='rads-weight-input';inp.setAttribute('aria-label',`${section} ${i}ª ${col} peso em gramas`);cell.append(inp);}row.append(cell);}table.append(row);}
- wrap.append(table);grid.append(wrap);grid.append(radsMeasurement(section,RADS_MEASURE[section]));box.append(grid);
+ for(let i=1;i<count;i++){
+  const card=re('article');card.className='rads-series-card';
+  card.append(re('h4',section+' · '+i+'ª Série'));
+  card.append(re('h5','1. Valores lidos'));
+  const readings=re('div');readings.className='rads-readings';
+  for(const name of RADS_MEASURE[section]){
+   const field=re('label');field.className='rads-reading';
+   const label=re('span',name);label.className='rads-reading-name';field.append(label);
+   const inp=radsInput(`${section}_${i}_mpog_${name.replace(/[^A-Za-z0-9]/g,'_')}`);
+   inp.inputMode='decimal';inp.placeholder='Valor lido';
+   inp.setAttribute('aria-label',section+' '+i+'ª série '+name+' valor lido');field.append(inp);
+   const limit=re('small','Limite: '+RADS_LIMITS[section][name]);limit.className='rads-limit';field.append(limit);
+   readings.append(field);
+  }
+  card.append(readings);
+  card.append(re('h5','2. Correções'));
+  const corrections=re('div');corrections.className='rads-corrections';
+  for(const col of colors){
+   const row=re('div');row.className='rads-correction-row';
+   const label=re('strong',col);label.className='rads-color-label rads-'+col.toLowerCase();row.append(label);
+   const select=radsInput(`${section}_${i}_${col}`,null,section==='TAIL_B'?['','+','-']:RADS_VALUES);
+   select.setAttribute('aria-label',section+' '+i+'ª série '+col+' correção');row.append(select);
+   if(section==='TAIL_B'||section==='GROUND'){
+    const inp=radsInput(`${section}_${i}_${col}_weight`,'number');inp.min='0';inp.step='any';inp.placeholder='Peso (g)';inp.inputMode='decimal';inp.className='rads-weight-input';
+    inp.setAttribute('aria-label',section+' '+i+'ª série '+col+' peso da correção em gramas');row.append(inp);
+   }
+   if(section==='TAIL_B'){
+    const total=radsInput(`${section}_${i}_${col}_total_weight`,'number');total.min='0';total.step='any';total.inputMode='decimal';total.placeholder='Peso total (g)';total.className='rads-total-weight';
+    total.setAttribute('aria-label',section+' '+i+'ª série '+col+' peso total instalado em gramas');row.append(total);
+   }
+   corrections.append(row);
+  }
+  card.append(corrections);stack.append(card);
+ }
+ box.append(stack);
  const extraBox=re('div');extraBox.className='rads-extra-list';extraBox.dataset.section=section;box.append(extraBox);
- const add=re('button','+ Adicionar parâmetro não contemplado');add.type='button';add.className='rads-extra-add';add.addEventListener('click',()=>{radsExtraRow(section);radsPersist();});box.append(add);rsec.append(box);
+ const add=re('button','+ Adicionar parâmetro não contemplado');add.type='button';add.className='rads-extra-add';
+ add.addEventListener('click',()=>{radsExtraRow(section);radsPersist();});box.append(add);rsec.append(box);
 }
 let radsExtraCounter=0;
 const RADS_EXTRA_OPTIONS={
