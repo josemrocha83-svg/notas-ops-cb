@@ -39,6 +39,31 @@ header .app-brand-opening-icon{width:76px;height:76px;object-fit:contain;flex-sh
 #ace-pane .maintenance-view .ace-card{margin:0 0 16px}
 #ace-pane .maintenance-tile:focus-visible,#ace-pane .maintenance-back:focus-visible{outline:3px solid #f8a900;outline-offset:3px}
 @media(prefers-color-scheme:dark){#ace-pane .maintenance-tile,#ace-pane .maintenance-back{background:#19384c;color:#f3f8fc;border-color:#638ba3}}
+</style><style id="meekats-mobile-v16">
+/* Limites RADS com contraste reforçado */
+#rads-panel .rads-measure-table .rads-limit{color:#123b62!important;background:#f0f6fb!important;border-radius:4px;padding:3px 2px;font-weight:800;line-height:1.25}
+#rads-panel .rads-measure-table th:not(:first-child){background:#d6e5f0!important;color:#123b62!important}
+/* Formulários sem deslocação horizontal em telefones */
+@media(max-width:650px){
+ #ace-pane,#ace-pane .maintenance-view,#rads-panel,#amov-root{max-width:100%;min-width:0;box-sizing:border-box}
+ #rads-panel .rads-doc-grid{display:block!important;min-width:0}
+ #rads-panel .rads-table-wrap{overflow:visible!important;max-width:100%;width:100%}
+ #rads-panel .rads-adjust-table,#rads-panel .rads-measure-table,#amov-root .amov-table{display:block!important;min-width:0!important;width:100%!important;table-layout:auto!important}
+ #rads-panel .rads-table tr,#amov-root .amov-table tr{display:block!important;width:100%!important;min-width:0!important}
+ #rads-panel .rads-table tr:first-child,#amov-root .amov-table tr:first-child{display:none!important}
+ #rads-panel .rads-table tr:not(:first-child),#amov-root .amov-table tr:not(:first-child){padding:9px;margin:10px 0;border:1px solid #a9c1d0;border-radius:12px;background:#f0f7fc;box-sizing:border-box}
+ #rads-panel .rads-table td,#amov-root .amov-table td{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-width:0!important;box-sizing:border-box;padding:7px 3px!important;text-align:right!important;border:0!important;border-bottom:1px solid #d2e0e8!important;color:#173c56!important}
+ #rads-panel .rads-table td:last-child,#amov-root .amov-table td:last-child{border-bottom:0!important}
+ #rads-panel .rads-table td:before,#amov-root .amov-table td:before{content:attr(data-mobile-label);display:block;flex:0 1 45%;min-width:0;text-align:left;font-size:13px;font-weight:750;color:#153b59;overflow-wrap:anywhere}
+ #rads-panel .rads-table input,#rads-panel .rads-table select,#amov-root .amov-table input{width:52%!important;max-width:52%!important;min-width:0!important;box-sizing:border-box;font-size:16px!important;margin:0!important}
+ #rads-panel .rads-table td:first-child,#amov-root .amov-table td:first-child{font-weight:800}
+ #rads-panel .rads-weight-input{margin-top:4px!important}
+ #amov-root .amov-table td input[type=checkbox]{width:22px!important;max-width:22px!important;height:22px}
+ #amov-root .amov-table td:first-child{overflow-wrap:anywhere}
+ #rads-panel .rads-table td:has(.rads-weight-input){flex-wrap:wrap}
+ #rads-panel .rads-table td:has(.rads-weight-input) select,#rads-panel .rads-table td:has(.rads-weight-input) input{flex:0 0 48%;max-width:48%!important}
+ #rads-panel .rads-table td:has(.rads-weight-input):before{flex:0 0 100%}
+}
 </style></head><body><header><small>EH101 • CONSULTA DOCUMENTAL</small><div class="app-brand"><img class="app-brand-opening-icon" src="icon-192.png" alt="Ícone da aplicação" width="72" height="72"><h1>Notas de OPS e Circuit Breakers Matrix</h1></div><p>Versão autónoma para smartphone, tablet e computador.</p></header><main><nav class="tabs" aria-label="Pastas"><button type="button" role="tab" aria-selected="true" data-mode="ops"><img class="tab-icon" src="icon-ops.png" alt=""> Notas do OPS</button><button type="button" role="tab" aria-selected="false" data-mode="cb"><img class="tab-icon" src="icon-cb.png" alt=""> Circuit Breaker Matrix</button><button type="button" role="tab" aria-selected="false" data-mode="ace">🛠️ Manutenção</button></nav><section class="pane" id="oldPane"><h2 id="title">Notas do OPS</h2><label for="search">Escreve o termo que procuras</label><input type="search" id="search" autocomplete="off" placeholder="Ex.: RADS, hoist, pressure"><p class="meta" id="msg" aria-live="polite"></p><div class="cols"><section id="hits" class="hits" aria-label="Resultados de pesquisa"></section><section id="view" class="view" aria-label="Página ou esquema"></section></div></section><section aria-label="Manutenção" class="pane" hidden="" id="ace-pane">
 <h2>🛠️ Manutenção</h2><p class="meta">Escolhe uma área para começar.</p><div class="maintenance-menu" id="maintenance-menu"><button class="maintenance-tile" data-maint-open="ace" type="button"><span class="maintenance-icon">✅</span><span class="maintenance-label"><strong>Check List de Aceitações</strong><small>Tarefas e verificações</small></span></button><button class="maintenance-tile" data-maint-open="rads" type="button"><span class="maintenance-icon">🚁</span><span class="maintenance-label"><strong>RADS</strong><small>Equilibragens e histórico</small></span></button><button class="maintenance-tile" data-maint-open="amov" type="button"><span class="maintenance-icon">📋</span><span class="maintenance-label"><strong>AMOV Check List</strong><small>Configuração da aeronave</small></span></button><button class="maintenance-tile" data-maint-open="docs" type="button"><span class="maintenance-icon">📚</span><span class="maintenance-label"><strong>Procedimentos e Documentação</strong><small>Documentos e formulários</small></span></button></div>
 <div class="maintenance-view" data-maint-view="docs" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button></div><div class="maintenance-view" data-maint-view="ace" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button><section class="ace-card"><h3>☑️ Check List de Aceitações</h3>
@@ -212,7 +237,55 @@ $('amov-print').addEventListener('click',()=>{
  msg('A versão para impressão foi aberta. Escolhe Imprimir / Guardar PDF.');
 });
 $('amov-mail').addEventListener('click',()=>{location.href='mailto:?subject='+encodeURIComponent('AMOV Check-List '+$('amov-tail').value)+'&body='+encodeURIComponent(report());msg('Email preparado com o resumo. Para anexar PDF, guarda-o primeiro em Imprimir / PDF.');});
-$('amov-share').addEventListener('click',async()=>{const text=report();try{if(navigator.share){await navigator.share({title:'AMOV Check-List',text});msg('Escolhe o WhatsApp no menu de partilha.')}else{const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';a.click();msg('Abre o WhatsApp para confirmar o envio.')}}catch(e){if(e.name!=='AbortError')msg('Não foi possível partilhar neste dispositivo.')}});
+// PDF independente, sem bibliotecas externas e disponível offline.
+function amovPdfFile(){
+ const d=snapshot();
+ const lines=['AMOV - CHECK LIST','Tail number: '+d.tail,'Data: '+d.date,'OPS/G: '+d.ops,
+ 'Percurso: '+d.route,'Internos: '+d.internal,'Ferry tank: '+d.ferry,
+ 'Total fuel: '+$('amov-total').value,'ETD: '+d.etd,'','CONFIGURACAO / VERIFICACOES',
+ ...d.items.map(it=>it.name+' | '+(it.done?'Feito':'Por fazer')+' | Qtd: '+(it.qty||'-')+' | '+(it.notes||'')),
+ '','Registo preenchido na aplicacao. Confirmar todos os dados antes de utilizacao operacional.'];
+ const wrap=(text,max=91)=>{const out=[];let line='';for(const word of String(text).split(/\s+/)){
+  if((line+' '+word).length>max&&line){out.push(line);line='';}
+  while(word.length>max){out.push(word.slice(0,max));word=word.slice(max);}
+  line+=(line?' ':'')+word;
+ }out.push(line);return out;};
+ const all=lines.flatMap(x=>wrap(x));const pages=[];
+ for(let i=0;i<all.length;i+=53)pages.push(all.slice(i,i+53));
+ const objects=[];const add=x=>(objects.push(x),objects.length);
+ const catalog=add('');const pagesId=add('');const font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ function pdfEscape(t){return t.replace(/[^\x20-\x7e\u00a0-\u00ff]/g,'?').replace(/[\\()]/g,c=>'\\'+c);}
+ for(const pageLines of pages){
+  const cmds=['BT /F1 10 Tf 44 798 Td 13 TL'];
+  pageLines.forEach((line,i)=>{if(i)cmds.push('T*');cmds.push('('+pdfEscape(line)+') Tj');});cmds.push('ET');
+  const stream=cmds.join('\n');const content=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+  add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+content+' 0 R >>');
+ }
+ const pageIds=[];for(let i=4;i<=objects.length;i+=2)pageIds.push(i+1);
+ objects[catalog-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
+ objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
+ // PDF em WinAnsi: bytes diretos para manter acentos portugueses.
+ const enc=x=>{const a=[];for(const ch of x){let n=ch.codePointAt(0);a.push(n<256?n:63);}return a;};
+ const chunks=[enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')],offsets=[0];let pos=chunks[0].length;
+ objects.forEach((obj,i)=>{offsets.push(pos);const bytes=enc((i+1)+' 0 obj\n'+obj+'\nendobj\n');chunks.push(bytes);pos+=bytes.length;});
+ const xref=pos;let tail='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+ offsets.slice(1).forEach(n=>tail+=String(n).padStart(10,'0')+' 00000 n \n');
+ tail+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';chunks.push(enc(tail));
+ return new File([new Uint8Array(chunks.flat())],'AMOV_CheckList_'+(d.tail||'registo').replace(/[^a-zA-Z0-9_-]/g,'_')+'.pdf',{type:'application/pdf'});
+}
+$('amov-share').addEventListener('click',async()=>{
+ try{
+  const pdf=amovPdfFile();
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[pdf]})){
+   await navigator.share({files:[pdf],title:'AMOV Check List'});
+   msg('PDF entregue ao menu de partilha. Seleciona o WhatsApp e confirma o envio.');
+  }else{
+   const url=URL.createObjectURL(pdf);const a=document.createElement('a');a.href=url;a.download=pdf.name;a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   msg('PDF descarregado. Abre o WhatsApp e anexa o ficheiro PDF descarregado.');
+  }
+ }catch(e){if(e.name!=='AbortError')msg('Não foi possível preparar/partilhar o PDF: '+e.message);}
+});
 $('amov-csv').addEventListener('click',()=>{const d=snapshot();const rows=[['AMOV Check-List',''],['Tail number',d.tail],['Data',d.date],['OPS/G',d.ops],['Percurso',d.route],['Internos',d.internal],['Ferry tank',d.ferry],['Total fuel',$('amov-total').value],['ETD',d.etd],[],['Configuração','Feito','Quantidade','Observações'],...d.items.map(x=>[x.name,x.done?'Y':'N',x.qty,x.notes])];const csv='\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AMOV_CheckList_'+(d.tail||'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);msg('Ficheiro CSV descarregado para abrir no Excel.');});
 restore({tail:'19612',date:'',ops:'',route:'BA6-PXO-BA4-PXO-BA6',internal:'',ferry:'',etd:'',items:defaults});
 })();
@@ -234,5 +307,17 @@ restore({tail:'19612',date:'',ops:'',route:'BA6-PXO-BA4-PXO-BA6',internal:'',fer
  root.querySelectorAll('[data-maint-open]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.maintOpen)));
  root.querySelectorAll('.maintenance-back').forEach(b=>b.addEventListener('click',()=>show(null)));
  show(null);
+})();
+</script><script id="meekats-responsive-labels">
+(()=>{
+ const root=document.getElementById('ace-pane');if(!root)return;
+ function labelTables(){root.querySelectorAll('.rads-table,.amov-table').forEach(table=>{
+  const header=[...table.querySelectorAll('tr:first-child th')].map(th=>th.textContent.trim().replace(/Limite:.*/,'').trim());
+  table.querySelectorAll('tr:not(:first-child)').forEach(tr=>{
+   [...tr.children].forEach((td,i)=>{if(td.tagName==='TD')td.dataset.mobileLabel=header[i]||('Campo '+(i+1));});
+  });
+ });}
+ labelTables();
+ const panel=document.getElementById('rads-panel');if(panel){const obs=new MutationObserver(()=>labelTables());obs.observe(panel,{childList:true,subtree:true});}
 })();
 </script></body></html>
