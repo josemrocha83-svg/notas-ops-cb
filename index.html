@@ -195,7 +195,20 @@ for(const [section,colors] of Object.entries(RADS_COLORS)){
   countField.value=String(active);
   cards.forEach((card,idx)=>card.hidden=idx>=active);
   addSeries.hidden=active>=cards.length;
+  if(typeof removeSeries!=='undefined')removeSeries.hidden=active<=1;
  };
+ const removeSeries=re('button','🗑️ Apagar última série');removeSeries.type='button';removeSeries.className='rads-remove-series';
+ removeSeries.style.cssText='display:block;width:100%;padding:12px;margin:0 0 15px;border-radius:10px;border:1px solid #bd7070;background:#742d38;color:white;font-size:15px;font-weight:700';
+ removeSeries.addEventListener('click',()=>{
+  const active=Math.max(1,Number(countField.value)||1);
+  if(active<=1)return;
+  const card=cards[active-1];
+  const fields=[...card.querySelectorAll('input,select,textarea')];
+  const hasValues=fields.some(el=>el.type!=='hidden'&&el.value&&el.value!=='0');
+  if(hasValues&&!confirm('Apagar a última série de '+section+' e todos os valores que introduziste nessa série?'))return;
+  fields.forEach(el=>{if(el.tagName==='SELECT')el.selectedIndex=0;else if(el.type==='checkbox')el.checked=false;else el.value='';});
+  countField.value=String(active-1);updateSeries();radsPersist();
+ });
  const addSeries=re('button','+ Adicionar nova série');addSeries.type='button';addSeries.className='rads-add-series';
  addSeries.addEventListener('click',()=>{countField.value=String(Math.min(cards.length,(Number(countField.value)||1)+1));updateSeries();radsPersist();});
  const count=section==='GROUND'?5:RADS_COUNTS[section];
@@ -233,7 +246,7 @@ for(const [section,colors] of Object.entries(RADS_COLORS)){
   }
   card.append(corrections);stack.append(card);cards.push(card);
  }
- box.append(stack);box.append(addSeries);updateSeries();
+ box.append(stack);box.append(addSeries);box.append(removeSeries);updateSeries();
  box.radsUpdateSeries=updateSeries;
  const extraBox=re('div');extraBox.className='rads-extra-list';extraBox.dataset.section=section;box.append(extraBox);
  const add=re('button','+ Adicionar parâmetro não contemplado');add.type='button';add.className='rads-extra-add';
@@ -435,4 +448,5 @@ restore({tail:'19612',date:'',ops:'',route:'BA6-PXO-BA4-PXO-BA6',internal:'',fer
     navigator.serviceWorker.ready.then(()=>console.info('Meekats: modo offline preparado')).catch(console.warn);
   }
 })();
-</script></body></html>
+</script><style>.rads-remove-series[hidden]{display:none!important}.tab-icon-fallback{display:inline-flex;align-items:center;justify-content:center;font-size:25px;vertical-align:middle;margin-right:5px}</style>
+<script id="meekats-icon-fallback">(()=>{for(const [mode,symbol] of [['ops','📋'],['cb','⚡']]){const btn=document.querySelector('[data-mode="'+mode+'"]');const img=btn?.querySelector('img.tab-icon');if(!img)continue;const fallback=()=>{if(img.dataset.fallback)return;img.dataset.fallback='1';img.hidden=true;const span=document.createElement('span');span.className='tab-icon-fallback';span.textContent=symbol;span.setAttribute('aria-hidden','true');img.after(span)};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback();}})();</script></body></html>
