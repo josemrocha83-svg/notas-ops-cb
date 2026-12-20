@@ -422,4 +422,17 @@ restore({tail:'19612',date:'',ops:'',route:'BA6-PXO-BA4-PXO-BA6',internal:'',fer
  labelTables();
  const panel=document.getElementById('rads-panel');if(panel){const obs=new MutationObserver(()=>labelTables());obs.observe(panel,{childList:true,subtree:true});}
 })();
+</script><script id="meekats-offline-status">
+(()=>{
+  const badge=document.createElement('div');
+  badge.id='meekats-network-indicator';
+  badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');
+  badge.style.cssText='position:sticky;top:0;z-index:9999;text-align:center;padding:5px 10px;font:600 12px system-ui;background:#174b37;color:#fff';
+  document.body.prepend(badge);
+  const update=()=>{const online=navigator.onLine;badge.textContent=online?'● Meekats: ligação disponível':'● Meekats: modo offline';badge.style.background=online?'#174b37':'#80501a';};
+  addEventListener('online',update);addEventListener('offline',update);update();
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    navigator.serviceWorker.ready.then(()=>console.info('Meekats: modo offline preparado')).catch(console.warn);
+  }
+})();
 </script></body></html>
