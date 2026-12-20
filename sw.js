@@ -1,9 +1,9 @@
 /* Meekats offline v1: conserva dados locais e suporta navegacao sem rede. */
-const VERSION = 'meekats-offline-20261220-v3';
+const VERSION = 'meekats-offline-20261220-v4';
 const CORE = new URL('./', self.registration.scope).pathname;
 const CACHE = VERSION;
 const APP = new URL('index.html', self.registration.scope).href;
-const OPTIONAL = ['manifest.webmanifest', 'icon-192.png', 'icon-ops.png', 'icon-cb.png', 'WARTHOGS.jpg', 'LISTA%20DE%20FAULT%20RADS.pdf'];
+const OPTIONAL = ['manifest.webmanifest', 'icon-192.png', 'icon-ops.png', 'icon-cb.png', 'WARTHOGS-transparent.png', 'LISTA%20DE%20FAULT%20RADS.pdf'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
