@@ -715,7 +715,7 @@ restore({tail:'19612',date:'',ops:'',route:'BA6-PXO-BA4-PXO-BA6',internal:'',fer
 </script><script type="module" id="meerkats-rads-sync-module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, deleteDoc, getDocsFromServer } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const config={apiKey:'AIzaSyAJp4vJ6-eJcOVrn2hdszQsEktXvmUXVrc',authDomain:'app-ops-7edde.firebaseapp.com',projectId:'app-ops-7edde',storageBucket:'app-ops-7edde.firebasestorage.app',messagingSenderId:'461209821504',appId:'1:461209821504:web:46f45632bad385c4c35aa5'};
 const app=initializeApp(config),auth=getAuth(app);
 let db;
@@ -737,6 +737,7 @@ $('rads-sync-connect').addEventListener('click',async()=>{
   active=doc(db,'rads_sessoes',session,'estado','atual');
   archiveCol=collection(db,'rads_sessoes',session,'arquivo');
   connected=true;
+  getDocsFromServer(archiveCol).then(()=>{if(connected&&session===value)say('Sessão '+session+': ligação ao servidor confirmada.');}).catch(e=>{if(connected&&session===value)say('Sessão '+session+': sem confirmação do servidor ('+(e.code||e.message)+').');});
   unsubs.push(onSnapshot(active,snapshot=>{
    if(!connected)return;
    const values=snapshot.data()?.fields||{};remote=values;
@@ -750,14 +751,15 @@ $('rads-sync-connect').addEventListener('click',async()=>{
     }
     if(structural&&!bridge.isEditing())bridge.apply({...bridge.read(),...values});
    }
-   say(snapshot.metadata.fromCache?'Sessão '+session+': dados em cache (pode estar offline).':'Sessão '+session+': sincronização ativa.');
-  },e=>say('Erro na sessão: '+(e.code||e.message))));
+   if(!snapshot.metadata.fromCache)say('Sessão '+session+': dados recebidos do servidor.');
+  },e=>say('Erro na sessão: '+(e.code||e.message)),{includeMetadataChanges:true}));
   unsubs.push(onSnapshot(archiveCol,snapshot=>{
    if(!connected)return;
    const items=snapshot.docs.map(d=>({cloudId:d.id,...d.data()}));
    items.sort((a,b)=>String(a.created||'').localeCompare(String(b.created||'')));
-   bridge.setArchive(items);
-  },e=>say('Erro no arquivo: '+(e.code||e.message))));
+   if(!snapshot.metadata.fromCache || items.length)bridge.setArchive(items);
+   if(!snapshot.metadata.fromCache)say('Sessão '+session+': arquivo recebido do servidor.');
+  },e=>say('Erro no arquivo: '+(e.code||e.message)),{includeMetadataChanges:true}));
  }catch(e){disconnect();say('Falha na ligação: '+(e.code||e.message));}
 });
 window.addEventListener('meerkats-rads-field',ev=>{
@@ -774,7 +776,7 @@ window.addEventListener('meerkats-rads-field',ev=>{
 });
 window.addEventListener('meerkats-rads-archive',async ev=>{
  if(!connected||!archiveCol)return;
- try{await addDoc(archiveCol,{id:ev.detail.id,data:ev.detail.data,created:ev.detail.created});}
+ try{say('A enviar equilibragem '+ev.detail.id+'...');await addDoc(archiveCol,{id:ev.detail.id,data:ev.detail.data,created:ev.detail.created});say('Equilibragem '+ev.detail.id+' confirmada pelo Firebase.');}
  catch(e){say('Falha ao arquivar na nuvem: '+(e.code||e.message));}
 });
 window.addEventListener('meerkats-rads-delete',async ev=>{
