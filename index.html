@@ -136,7 +136,7 @@ header .app-brand-opening-icon{width:76px;height:76px;object-fit:contain;flex-sh
 <button class="check-reset" id="reset-ace" type="button">Nova Aceitação (limpar marcações)</button>
 <p class="check-info">Lista de acompanhamento. Não substitui os procedimentos e documentos técnicos aplicáveis. As marcações não atualizam automaticamente o Excel ou o PLUS.</p>
 </section></div><div class="maintenance-view" data-maint-view="rads" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button><section class="ace-card" id="rads-card"><h3>📊 RADS</h3><p>Registo de equilibragens diretamente na aplicação.</p><button class="rads-action" id="rads-show" type="button">Abrir formulário RADS</button><p class="rads-hint">Os dados desta versão são guardados neste dispositivo. A partilha simultânea com outros tripulantes ainda necessita de ligação a uma base de dados protegida.</p></section><section class="rads-panel" hidden="" id="rads-panel"><div class="rads-top"><h2>RADS · Análise de vibrações</h2><button id="rads-close" type="button">Fechar</button></div><p class="rads-warning">Registo de acompanhamento. Confirmar ajustes, critérios e limites nos procedimentos técnicos aplicáveis.</p>
-<form id="rads-form"><div class="rads-meta"><label>Data<input name="date" required="" type="date"/></label><label>N.º de cauda<input maxlength="30" name="tail" required="" type="text"/></label><label>N.º do voo (opcional)<input maxlength="40" name="flight" type="text"/></label><label>Registado por<input maxlength="100" name="operator" type="text"/></label></div><div id="rads-sections"></div><label>Observações gerais<textarea maxlength="5000" name="notes" rows="3"></textarea></label><div class="rads-buttons"><button id="rads-save" type="button">Guardar neste dispositivo</button><button id="rads-new" type="button">Nova Equilibragem</button><button id="rads-print-native" type="button">Imprimir / PDF</button><button id="rads-whatsapp-native" type="button">WhatsApp</button><button id="rads-email-native" type="button">Enviar por email</button></div></form><p aria-live="polite" id="rads-message" role="status"></p><h3>Arquivo de equilibragens</h3><div id="rads-history"></div><p class="rads-hint">O arquivo fica neste dispositivo e não é automaticamente partilhado com outros. Não limpes os dados do navegador sem guardar os registos necessários.</p></section></div><div class="maintenance-view" data-maint-view="amov" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button><section class="ace-card"><div class="amov" id="amov-root"><h3>📝 AMOV • Check-List editável</h3><p>Preenche, guarda no dispositivo e partilha o registo. Confirma sempre os dados antes de qualquer utilização operacional.</p>
+<form id="rads-form"><div class="rads-meta"><label>Data<input name="date" required="" type="date"/></label><label>N.º de cauda<input maxlength="30" name="tail" required="" type="text"/></label><label>N.º do voo (opcional)<input maxlength="40" name="flight" type="text"/></label><label>Registado por<input maxlength="100" name="operator" type="text"/></label></div><div id="rads-sections"></div><label>Observações gerais<textarea maxlength="5000" name="notes" rows="3"></textarea></label><div class="rads-buttons"><button id="rads-save" type="button">Guardar neste dispositivo</button><button id="rads-new" type="button">Nova Equilibragem</button><button id="rads-print-native" type="button">Imprimir / PDF</button><button id="rads-whatsapp-native" type="button">Enviar PDF por WhatsApp</button><button id="rads-email-native" type="button">Enviar por email</button></div></form><p aria-live="polite" id="rads-message" role="status"></p><h3>Arquivo de equilibragens</h3><div id="rads-history"></div><p class="rads-hint">O arquivo fica neste dispositivo e não é automaticamente partilhado com outros. Não limpes os dados do navegador sem guardar os registos necessários.</p></section></div><div class="maintenance-view" data-maint-view="amov" hidden=""><button class="maintenance-back" type="button">← Voltar à Manutenção</button><section class="ace-card"><div class="amov" id="amov-root"><h3>📝 AMOV • Check-List editável</h3><p>Preenche, guarda no dispositivo e partilha o registo. Confirma sempre os dados antes de qualquer utilização operacional.</p>
 <div class="amov-grid"><label>Tail number<select id="amov-tail"></select></label><label>Data<input id="amov-date" type="date"/></label><label>OPS/G<input autocomplete="off" id="amov-ops" placeholder="Escreve o nome" type="text"/></label><label>Percurso<select id="amov-route"></select></label><label>Internos<input id="amov-internal" min="0" step="0.1" type="number"/></label><label>Ferry tank<input id="amov-ferry" min="0" step="0.1" type="number"/></label><label>Total fuel<input id="amov-total" readonly=""/></label><label>ETD<input id="amov-etd" type="time"/></label></div>
 <div class="amov-table-wrap"><table class="amov-table"><thead><tr><th>Configuração</th><th>Feito</th><th>Qtd.</th><th>Observações</th></tr></thead><tbody id="amov-items"></tbody></table></div>
 <div class="amov-actions"><button id="amov-save" type="button">💾 Guardar</button><button id="amov-load" type="button">↩ Recuperar</button><button id="amov-print" type="button">🖨️ Imprimir / PDF</button><button id="amov-mail" type="button">📧 Email</button><button id="amov-share" type="button">🟢 WhatsApp / Partilhar</button><button id="amov-csv" type="button">📊 Excel (CSV)</button><button id="amov-reset" type="button">Nova checklist</button></div>
@@ -342,24 +342,70 @@ function radsApply(e){radsRestoreExtras(e);rform.reset();for(const [k,v] of Obje
 function radsMsg(message){document.getElementById('rads-message').textContent=message;}
 function radsPersist(saveDraft=true){try{localStorage.setItem(RADS_KEY,JSON.stringify({draft:saveDraft?radsRead():{},archive:radsArchive}));return true;}catch(e){radsMsg('Não foi possível guardar os dados. Exporta uma cópia antes de continuar.');return false;}}
 try{const saved=JSON.parse(localStorage.getItem(RADS_KEY)||'null');if(saved&&Array.isArray(saved.archive))radsArchive=saved.archive;if(saved?.draft)radsApply(saved.draft);}catch(e){radsMsg('Não foi possível recuperar os registos locais.');}
-function radsWhatsAppText(data,id){
- const lines=['Registo RADS'+(id?' - '+id:''),'Data: '+(data.date||''),'Cauda: '+(data.tail||''),'Voo: '+(data.flight||''),'Registado por: '+(data.operator||''),''];
- for(const [key,value] of Object.entries(data)){
-  if(!['date','tail','flight','operator','notes'].includes(key)&&value!==''&&value!=null)lines.push(key+': '+value);
+// Gerador PDF local: sem bibliotecas externas, funciona também offline.
+function radsPdfBytes(data,id){
+ const pageW=595,pageH=842,margin=42;
+ const pages=[];let cmds=[],y=pageH-margin;
+ const enc=t=>String(t??'').replace(/[\u2010-\u2015]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x20-\x7e\xa0-\xff]/g,'?');
+ const esc=t=>enc(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ const line=(text,x,sz=10,bold=false)=>{cmds.push('BT /'+(bold?'F2':'F1')+' '+sz+' Tf 1 0 0 1 '+x+' '+y+' Tm ('+esc(text)+') Tj ET');};
+ const newPage=()=>{if(cmds.length)pages.push(cmds.join('\n'));cmds=[];y=pageH-margin;};
+ const need=h=>{if(y-h<margin)newPage();};
+ const wrap=(text,max=91)=>{const words=enc(text).split(/\s+/),out=[];let row='';for(let word of words){while(word.length>max){if(row){out.push(row);row='';}out.push(word.slice(0,max));word=word.slice(max);}if((row+' '+word).trim().length>max){out.push(row);row=word;}else row=(row+' '+word).trim();}if(row)out.push(row);return out.length?out:[''];};
+ const paragraph=(text,bold=false)=>{for(const part of wrap(text,bold?75:91)){need(15);line(part,margin,bold?11:9,bold);y-=15;}};
+ const heading=text=>{need(36);y-=12;line(text,margin,12,true);y-=23;};
+ heading('REGISTO DE EQUILIBRAGEM RADS'+(id?' - '+id:''));
+ paragraph('Data: '+(data.date||'-')+'    Cauda: '+(data.tail||'-')+'    Voo: '+(data.flight||'-'));
+ paragraph('Registado por: '+(data.operator||'-'));
+ const sections=['TAIL_B','GROUND','TAIL_T','VIBRO'];
+ const limits={TAIL_B:'0,30 IPS',GROUND:'0,26 mm',TAIL_T:'0,30 IPS',VIBRO:'26 mm'};
+ const toolMap={TAIL_B:['Chave de bocas 28 mm','Chave de unha 28 mm','Chave de torque 28 a 30 Nm'],TAIL_T:['Chave de bocas 28 mm','Chave de unha 28 mm','Chave de torque 28 a 30 Nm'],GROUND:['Chave de bocas 36 mm','Chave de unha 36 mm','Chave de torque 80 a 100 Nm'],VIBRO:['Chave de bocas 36 mm','Chave de unha 36 mm','Chave de torque 80 a 100 Nm']};
+ for(const section of sections){
+  heading(section+'  |  Limite: '+limits[section]);
+  for(const tool of toolMap[section])paragraph('Ferramenta: '+tool);
+  const count=Number(data['series_count_'+section]||0);
+  const entries=Object.entries(data).filter(([k,v])=>k.startsWith(section+'_')&&k!=='series_count_'+section&&v!==''&&v!=null&&!k.includes('_tool_'));
+  if(!entries.length){paragraph('Sem valores registados.');continue;}
+  const bySeries=new Map();
+  for(const [k,v] of entries){const m=new RegExp('^'+section+'_(\\d+)_(.*)$').exec(k);if(!m)continue;const n=Number(m[1]);if(count>0&&n>count)continue;if(!bySeries.has(n))bySeries.set(n,[]);bySeries.get(n).push([m[2],v]);}
+  for(const [n,fields] of [...bySeries].sort((a,b)=>a[0]-b[0])){
+   need(30);y-=8;line('Série '+n,margin,10,true);y-=18;
+   for(const [k,v] of fields)paragraph('  '+k.replace(/_/g,' ')+' : '+v);
+  }
  }
- lines.push('Observações: '+(data.notes||''));
- return lines.join('\n');
+ heading('PARÂMETROS ADICIONAIS');
+ const extras=Object.entries(data).filter(([k,v])=>v!==''&&v!=null&&!['date','tail','flight','operator','notes'].includes(k)&&!sections.some(section=>k.startsWith(section+'_')));
+ if(extras.length)for(const [k,v] of extras)paragraph(k.replace(/_/g,' ')+' : '+v);else paragraph('Sem parâmetros adicionais.');
+ heading('OBSERVAÇÕES');paragraph(data.notes||'Sem observações.');
+ paragraph('Documento gerado na app MEERKATS. Confirmar todos os dados antes de utilização operacional.');
+ newPage();
+ const objs=[null,'<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+ const kids=[];
+ for(let i=0;i<pages.length;i++){
+  const pageId=objs.length,streamId=pageId+1;kids.push(pageId+' 0 R');
+  objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageW+' '+pageH+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+streamId+' 0 R >>');
+  const stream=pages[i];objs.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+ }
+ objs[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';
+ let pdf='%PDF-1.4\n%PDF-LOCAL\n';const offsets=[0];
+ for(let i=1;i<objs.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n';}
+ const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+ for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const bytes=new Uint8Array(pdf.length);for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&255;
+ return bytes;
 }
 async function radsShareWhatsApp(data,id){
- const text=radsWhatsAppText(data,id);
- // No telemóvel, abrir o menu de partilha nativo para escolher WhatsApp.
- if(navigator.share){
-  try{await navigator.share({title:'Registo RADS'+(id?' '+id:''),text});return;}
-  catch(e){if(e.name==='AbortError')return;}
- }
- // Alternativa para navegadores sem partilha nativa: abrir mensagem pré-preenchida.
- const url='https://wa.me/?text='+encodeURIComponent(text);
- window.location.href=url;
+ try{
+  const filename='RADS_'+String(data.tail||'sem_cauda').replace(/[^a-zA-Z0-9_-]/g,'_')+'_'+String(data.date||'sem_data').replace(/[^a-zA-Z0-9_-]/g,'_')+(id?'_'+id:'')+'.pdf';
+  const file=new File([radsPdfBytes(data,id)],filename,{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:'Registo RADS'});return;}
+   catch(e){if(e.name==='AbortError')return;}
+  }
+  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  radsMsg('PDF descarregado. Abre o WhatsApp e anexa o ficheiro '+filename+'.');
+ }catch(e){console.error(e);radsMsg('Não foi possível criar ou partilhar o PDF.');}
 }
 function radsRenderHistory(){
  const h=document.getElementById('rads-history');h.replaceChildren();
@@ -373,7 +419,7 @@ function radsRenderHistory(){
    radsApply(item.data);radsMsg('Registo do arquivo aberto. Não alteras o original arquivado até voltares a arquivar.');
    rad.scrollIntoView({behavior:'smooth',block:'start'});
   });row.append(btn);
-  const share=re('button','WhatsApp');share.type='button';
+  const share=re('button','PDF WhatsApp');share.type='button';
   share.addEventListener('click',()=>radsShareWhatsApp(item.data,item.id));row.append(share);
   const del=re('button','Apagar');del.type='button';del.className='rads-delete-archive';
   del.addEventListener('click',()=>{
